@@ -47,6 +47,8 @@ Values not given in the specifications are the author's choices: sequencer tempo
 3. To patch a cable, tap an **output** and then an **input**. Tapping an input that is already patched removes the cable.
 4. The **?** button opens the guide with every key combination.
 
+- To turn a knob, hold the button (or your finger) on it and drag up/down or left/right; let go to release it. On a computer: **Shift** while dragging for fine steps, the mouse wheel also works, and a double-click returns the knob to its default value.
+
 ## MIDI controller and recording
 
 - **MIDI LEARN** (computer, Chrome or Edge): open **MIDI**, press *Assign knobs and switches (MIDI LEARN)*, click a knob, switch, pedal knob, footswitch or SYNC, then move a knob/fader or press a button on your controller. Purple badges show the assigned CC or note. *Remove assignment* frees the selected control, *Clear all* removes every assignment, Esc or *Done* exits. Assignments are saved in the browser automatically; *Export/Import assignments* in the MIDI window saves them to a .json file, and *Export session* includes them together with the effects.

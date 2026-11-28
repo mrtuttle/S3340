@@ -1674,6 +1674,20 @@ function uiAsk3(msg,btns){return new Promise(res=>{
       lcd('Registrazione salvata in '+dir.name+'/'+fn);return true;}
     catch(e){window.__recDirMsg=true;lcd('Cartella «'+dir.name+'» non disponibile: registrazione salvata in Download');return false;}};
 })();
+/* ===================== RILASCIO SICURO / SAFE RELEASE ===================== */
+/* Se il browser perde il rilascio del tasto del mouse (rilascio fuori dalla finestra o dal riquadro,
+   Safari negli iframe), manopole, cavi e tasti resterebbero agganciati al puntatore.
+   Quando il mouse si muove senza tasti premuti, o la finestra perde il fuoco, ricreiamo il pointerup mancante. */
+(function(){
+  const act=new Map();
+  const fin=(id,src)=>{const t=act.get(id);if(!t)return;act.delete(id);if(!t.isConnected)return;
+    try{t.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,cancelable:true,composed:true,pointerId:id,pointerType:'mouse',isPrimary:true,button:0,buttons:0,clientX:src?src.clientX:0,clientY:src?src.clientY:0}));}catch(e){}};
+  addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.isTrusted)act.set(e.pointerId,e.target);},true);
+  const clr=e=>{act.delete(e.pointerId);};
+  addEventListener('pointerup',clr,true);addEventListener('pointercancel',clr,true);
+  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&e.buttons===0&&act.has(e.pointerId)){e.stopImmediatePropagation();fin(e.pointerId,e);}},true);
+  addEventListener('blur',()=>{[...act.keys()].forEach(id=>fin(id));});
+})();
 /* ===================== LINGUA / LANGUAGE (EN · IT) ===================== */
 const I18N=[
 ['Nome del file','File name'],['Registrazioni salvate in: ','Recordings saved in: '],["Cartella delle registrazioni: Download (clicca per sceglierne un'altra)",'Recordings folder: Downloads (click to choose another)'],['Cartella delle registrazioni','Recordings folder'],['Le registrazioni verranno salvate in: ','Recordings will be saved in: '],['Impossibile usare questa cartella','Cannot use this folder'],['Le registrazioni vengono salvate nella cartella «','Recordings are saved in the folder «'],['Usa Download','Use Downloads'],["Scegli un'altra cartella",'Choose another folder'],['Le registrazioni verranno salvate in Download','Recordings will be saved in Downloads'],['Permesso negato per «','Permission denied for «'],['»: registrazione salvata in Download','»: recording saved in Downloads'],['Registrazione salvata in ','Recording saved in '],['Cartella «','Folder «'],['» non disponibile: registrazione salvata in Download','» not available: recording saved in Downloads'],['Sessione esportata in ','Session exported to '],

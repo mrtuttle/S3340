@@ -34,6 +34,8 @@ Simulatore da browser di un sintetizzatore semi-modulare analogico con schema is
 3. Per collegare un cavo tocca un'**uscita** e poi un **ingresso**. Toccando un ingresso già collegato il cavo si stacca.
 4. Il pulsante **?** apre la guida con tutte le combinazioni di tasti.
 
+- Per girare una manopola tieni premuto il tasto (o il dito) e trascina su/giù o destra/sinistra; lascia il tasto per staccarla. Al computer: **Shift** durante il trascinamento per la regolazione fine, funziona anche la rotellina, e il doppio clic riporta la manopola al valore iniziale.
+
 ## Controller MIDI e registrazione
 
 - **MIDI LEARN** (computer, Chrome o Edge): apri **MIDI**, premi *Assegna manopole e switch (MIDI LEARN)*, clicca una manopola, uno switch, una manopola di un pedale, un interruttore a pedale o SYNC, poi muovi una manopola/un fader o premi un pulsante del controller. I badge viola mostrano il CC o la nota assegnati. *Togli assegnazione* libera il controllo scelto, *Cancella tutte* le toglie tutte, Esc o *Fine* per uscire. Le assegnazioni si salvano da sole nel browser; *Esporta/Importa assegnazioni* nella finestra MIDI le salva in un file .json, ed *Esporta sessione* le include insieme agli effetti.
