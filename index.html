@@ -161,7 +161,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:2px 0 
   </ul>
   <h3>SEQUENCER (come sull'hardware)</h3>
   <ul>
-    <li><b>SHIFT</b>: toccalo per armarlo (vale per il comando successivo) o tienilo premuto. Su computer anche il tasto Shift. Le combinazioni a più tasti si possono fare tenendo premuto oppure premendo i tasti in rapida successione (entro 0,6 s).</li>
+    <li><b>SHIFT</b>: toccalo per armarlo (vale per il comando successivo) o tienilo premuto. Su computer anche il tasto Shift; il tasto Q fa da HOLD/REST finché è premuto e, con Maiusc o Q premuti, A S D F G H J K premono i pad 1–8 e W E T Y U i pad scuri (nelle impostazioni e nella scelta di pattern e banco anche da soli). Le combinazioni a più tasti si possono fare tenendo premuto oppure premendo i tasti in rapida successione (entro 0,6 s).</li>
     <li><b>KYBD / STEP</b>: SHIFT+◀KYBD = modo tastiera (i 13 pad suonano), SHIFT+STEP▶ = modo step. ◀ ▶ da soli cambiano ottava (LED rossi).</li>
     <li><b>PLAY/STOP</b> · SHIFT+PLAY = al contrario · <b>SHIFT tenuto + PLAY per 2 s = SALVA</b>: scegli il pattern con i pad, PATTERN+pad per il banco, poi SHIFT+REC (PLAY annulla).</li>
     <li><b>HOLD/REST</b>: in play tiene lo step (SHIFT = mute); a sequencer fermo tiene le note; in ARP attiva/disattiva ARP HOLD; in REC o in modifica step = pausa.</li>
@@ -173,7 +173,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:2px 0 
     <li>Modalità di arpeggio: mentre l'arpeggio suona, ◀ ▶ scelgono una delle 8 modalità (i LED 1–8 mostrano il numero): 1 UP, 2 DOWN, 3 DOWN e UP, 4 RANDOM, 5 UP +1 ottava, 6 DOWN +1 ottava, 7 UP −1 ottava, 8 DOWN −1 ottava. SHIFT+TEMPO = durata delle note dell'arpeggio. LED ARP fisso = ARP, lampeggiante = ARP HOLD.</li>
     <li><b>ARP/SET END</b>: arpeggiatore (doppio tocco = ARP HOLD) · SHIFT+ARP/SET END+pad (o in modo STEP: ARP/SET END+pad) = ultimo step. <b>PAGE</b>: pagine 1–4 · SHIFT+PAGE = segui automaticamente.</li>
     <li><b>PATTERN/BANK</b>: PATTERN+pad (o ◀ ▶) = pattern · SHIFT+PATTERN+pad = banco. 8 banchi × 8 pattern; le modifiche non salvate si perdono cambiando pattern.</li>
-    <li><b>IMPOSTAZIONI</b>: SHIFT+HOLD/REST+8. ◀ ▶ = pagina (LED giallo): 1 TEMPO INPUT (1PPS, 2PPQ, 24PPQN, 48PPQN, CV), 2 ASSIGN OUT (1–16: accent, clock, clock/2, clock/4, rampa, saw, triangolo, random, trigger step 1, velocity, pressure, pitch bend, CC1, CC2, CC4, CC7), 3 CLOCK TYPE (interno, MIDI DIN, MIDI USB, trigger esterno, auto), 4 CLOCK EDGE (discesa, salita). Pad = valore 1–8 (LED verde), SHIFT+pad = 9–16 (LED rosso). SHIFT+HOLD/REST+8 per uscire e salvare.</li>
+    <li><b>IMPOSTAZIONI</b>: SHIFT+HOLD/REST+8, oppure il pulsante IMPOSTAZIONI in alto. ◀ ▶ = pagina (LED giallo): 1 TEMPO INPUT (1PPS, 2PPQ, 24PPQN, 48PPQN, CV), 2 ASSIGN OUT (1–16: accent, clock, clock/2, clock/4, rampa, saw, triangolo, random, trigger step 1, velocity, pressure, pitch bend, CC1, CC2, CC4, CC7), 3 CLOCK TYPE (interno, MIDI DIN, MIDI USB, trigger esterno, auto), 4 CLOCK EDGE (discesa, salita). Pad = valore 1–8 (LED verde), SHIFT+pad = 9–16 (LED rosso). SHIFT+HOLD/REST+8 per uscire e salvare.</li>
   </ul>
   <p style="margin-top:14px"><button class="btn on" id="helpClose">Chiudi</button></p>
 </div></div>
@@ -199,6 +199,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:2px 0 
   <div class="grp"><span>POLY CHAIN</span><button class="btn" id="nvDn">−</button><b id="nvVal">1 MONO</b><button class="btn" id="nvUp">+</button></div>
   <select class="btn" id="preset"></select>
   <button class="btn" id="savePre">SALVA</button>
+  <button class="btn" id="setBtn" title="SHIFT+HOLD/REST+8">IMPOSTAZIONI</button>
   <button class="btn" id="clrCab">STACCA CAVI</button>
   <button class="btn" id="fadeCab">CAVI</button>
   <div class="grp"><span>ZOOM</span><button class="btn" id="zDn">−</button><b id="zVal">ADATTA</b><button class="btn" id="zUp">+</button></div>
@@ -255,7 +256,9 @@ function makeEngine(){
       this.ageC=0;this.lc=0;this.dx=0;this.dy=0;this.post=function(){};
       this.cA=.1;this.cD=.001;this.cG=1;this.polyScale=1;this.xv=new Float32Array(4);this.xc=[];this.cab=[];this.tp=[];this.tacc=new Float32Array(0);this.tw=0;this.ckLeft=0;this.ckGap=0;this.ckCnt=0;this.extCmd=false;this.xo=this.v.map(v=>v.o);
     }
-    handle(m){
+    /* arpeggio partito dai tasti con il clock MIDI: si allinea alla griglia degli impulsi (6 per step) */
+    handle(m){const was=this.playing;this.handle0(m);if(!was&&this.playing&&this.src==='midi'){this.pc=(this.mcN|0)%6;if(this.mcIv>0)this.extPeriod=this.mcIv*6;}}
+    handle0(m){
       switch(m.t){
         case 'p':this.p[m.k]=m.v;break;
         case 'cfg':Object.assign(this.cfg,m.v);break;
@@ -281,9 +284,9 @@ function makeEngine(){
         case 'accAll':this.accAll=!!m.v;break;
         case 'rev':this.dir=m.v?-1:1;break;
         case 'ratchet':this.ratchet=Math.max(1,Math.min(4,m.v|0));break;
-        case 'mclk':this.lastMclk=this.now;if(this.src==='midi')this.pulse(6);break;
-        case 'mstart':this.extCmd=true;if(this.playing)this.seqStop();this.seqReq=true;this.seqStart();this.extCmd=false;break;
-        case 'mstop':this.extCmd=true;this.setSeq(false);this.extCmd=false;break;
+        case 'mclk':{const d=this.now-this.lastMclk;if(d>8&&d<this.sr)this.mcIv=d;}this.lastMclk=this.now;this.mcN=(this.mcN|0)+1;if(this.src==='midi')this.pulse(6);break;
+        case 'mstart':this.mcN=0;this.extCmd=true;if(this.playing)this.seqStop();this.seqReq=true;this.seqStart();this.extCmd=false;break;
+        case 'mstop':this.extCmd=true;if(this.arp)this.arpHeld=[];this.setSeq(false);this.extCmd=false;break;
         case 'mcont':this.seqReq=true;if(!this.playing){this.playing=true;this.modeArp=false;this.postPl();}break;
         case 'panic':if(this.playing)this.seqStop();this.allOff();this.susSet.clear();for(const v of this.v){v.env=0;v.stage=0;v.s0=v.s1=v.s2=v.s3=0;}break;
       }
@@ -613,7 +616,8 @@ try{const sv=JSON.parse(localStorage.getItem('s3340-v3')||'null');if(sv){Object.
 const fixP=P=>{P.steps.forEach(s=>{if(s.g==null)s.g=4;if(s.rt==null)s.rt=1;s.gl=+s.gl||0;});if(P.sw==null)P.sw=.5;};
 state.pats.forEach(fixP);if(!state.work)state.work=JSON.parse(JSON.stringify(state.pats[state.bank*8+state.pat]));fixP(state.work);
 let saveT=0;
-function saveSoon(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('s3340-v3',JSON.stringify(state));}catch(e){}},400);}
+let saveWarn=false;
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('s3340-v3',JSON.stringify(state));saveWarn=false;}catch(e){if(!saveWarn){saveWarn=true;lcd('Salvataggio automatico non riuscito: memoria del browser piena o bloccata. Esporta la sessione per non perdere il lavoro');}}},400);}
 
 /* ===================== AUDIO ===================== */
 let ctx=null,send=()=>{},analyser=null,engineMode='';
@@ -625,7 +629,7 @@ async function startAudio(){
   let ok=false;
   if(ctx.audioWorklet&&window.AudioWorkletNode){
     try{
-      const src=makeEngine.toString()+"\nconst Engine=makeEngine();\nclass P extends AudioWorkletProcessor{constructor(){super();this.e=new Engine(sampleRate);this.e.post=m=>this.port.postMessage(m);this.port.onmessage=ev=>this.e.handle(ev.data);}process(i,o){const c=o[0];this.e.process(c[0],c[1],c[0].length);return true;}}\nregisterProcessor('s3340',P);";
+      const src=makeEngine.toString()+"\nconst Engine=makeEngine();\nclass P extends AudioWorkletProcessor{constructor(){super();this.e=new Engine(sampleRate);this.e.post=m=>this.port.postMessage(m);this.port.onmessage=ev=>this.e.handle(ev.data);}process(i,o){const c=o[0],L=c[0],R=c[1],n=L.length;try{this.e.process(L,R,n);}catch(e){L.fill(0);R.fill(0);if(!(this.et>currentTime-2)){this.et=currentTime;this.port.postMessage({t:'err',m:String(e&&e.message||e)});}return true;}for(let k=0;k<n;k++){const a=L[k],b=R[k];if(!(a-a===0&&b-b===0)){L.fill(0);R.fill(0);if(!(this.bt>currentTime-2)){this.bt=currentTime;this.port.postMessage({t:'bad'});}break;}}return true;}}\nregisterProcessor('s3340',P);";
       try{await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([src],{type:'application/javascript'})));}
       catch(e1){await ctx.audioWorklet.addModule('data:application/javascript;base64,'+btoa(unescape(encodeURIComponent(src))));}
       const node=new AudioWorkletNode(ctx,'s3340',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});
@@ -635,7 +639,7 @@ async function startAudio(){
   if(!ok){
     const Engine=makeEngine();const eng=new Engine(ctx.sampleRate);eng.post=onEngine;
     const sp=ctx.createScriptProcessor(1024,1,2);
-    sp.onaudioprocess=ev=>{const b=ev.outputBuffer;eng.process(b.getChannelData(0),b.getChannelData(1),b.length);};
+    let spErr=0;sp.onaudioprocess=ev=>{const b=ev.outputBuffer,L=b.getChannelData(0),R=b.getChannelData(1);try{eng.process(L,R,b.length);}catch(e){L.fill(0);R.fill(0);const t=performance.now();if(t-spErr>2000){spErr=t;onEngine({t:'err',m:String(e&&e.message||e)});}return;}for(let k=0;k<b.length;k++){if(!(L[k]-L[k]===0&&R[k]-R[k]===0)){L.fill(0);R.fill(0);const t=performance.now();if(t-spErr>2000){spErr=t;onEngine({t:'bad'});}break;}}};
     send=m=>eng.handle(m);connectOut(sp);engineMode='ScriptProcessor';
   }
   try{await ctx.resume();}catch(e){}
@@ -653,6 +657,8 @@ function updPwr(){const on=!!ctx&&ctx.state==='running';$('pwrBtn').classList.to
 const wakeAudio=()=>{if(ctx&&ctx.state!=='running')ctx.resume().then(updPwr).catch(()=>{});};['pointerdown','pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,wakeAudio,true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&ctx.state!=='running')ctx.resume().then(updPwr).catch(()=>{});});
 function onEngine(m){
+  if(m.t==='err'){console.error('S-3340 · errore nel motore audio:',m.m);lcd('Errore nel motore audio: '+m.m);return;}
+  if(m.t==='bad'){lcd('Valore non valido in uscita: audio azzerato e voci reimpostate');send({t:'panic'});return;}
   if(m.t==='mclk'){clkOut([0xF8]);return;}if(m.t==='mout'){clkOut([m.s==='start'?0xFA:0xFC]);return;}if(m.t==='tapv'){toTable({kind:'synth-tapv',v:m.v});return;}
   if(m.t==='st'){ui.cur=m.i;if(ui.playing&&ui.autoPage&&!ui.rec&&m.i>=0)ui.page=Math.floor(m.i/8);renderSeq();}
   else if(m.t==='pl'){ui.playing=m.seq==null?m.v:!!m.seq;ui.arpRun=!!m.arp;if(!ui.playing){ui.cur=-1;ui.hold=false;}renderSeq();}
@@ -974,6 +980,7 @@ function stepDesc(s){return (s.r?'pausa':noteName(s.n))+(s.a&&!s.r?' · accento'
 function renderSeq(){
   const B=seqBtns,P=pat(),blink=(performance.now()%600)<300;
   B.sh.classList.toggle('on',ui.shift||ui.shiftHeld);
+  {const sb=$('setBtn');if(sb){sb.style.background=ui.setMode?'#f2c14e':'';sb.style.color=ui.setMode?'#121315':'';sb.style.borderColor=ui.setMode?'#f2c14e':'';}}
   B.rc.classList.toggle('on',ui.rec||(!!ui.saveMode&&blink));
   B.pl.classList.toggle('on',ui.playing);
   B.hr.classList.toggle('on',ui.hold||ui.mute||ui.sus||!!ui.setMode);
@@ -1056,12 +1063,13 @@ function setupKb(){
   window.addEventListener('keydown',e=>{
     if(e.key==='Shift'){ui.shiftHeld=true;renderSeq();return;}
     if(e.repeat||e.metaKey||e.ctrlKey||e.target.tagName==='SELECT')return;const k=e.key.toLowerCase();
+    if(pcPadDown(e))return;
     if(k==='z'){arrow(-1);return;}if(k==='x'){arrow(1);return;}
     if(k===' '){e.preventDefault();seqBtns.pl.dispatchEvent(new PointerEvent('pointerdown'));seqBtns.pl.dispatchEvent(new PointerEvent('pointerup'));return;}
     const i=MAP.indexOf(k);if(i<0||ck[k]!=null)return;startAudio();const n=ui.kbBase+i;ck[k]=n;keyOn(n);
   });
-  window.addEventListener('keyup',e=>{if(e.key==='Shift'){ui.shiftHeld=false;renderSeq();return;}const k=e.key.toLowerCase();if(ck[k]!=null){keyOff(ck[k]);delete ck[k];}});
-  window.addEventListener('blur',()=>{for(const k in ck){keyOff(ck[k]);delete ck[k];}ui.shiftHeld=false;});
+  window.addEventListener('keyup',e=>{if(e.key==='Shift'){ui.shiftHeld=false;renderSeq();return;}if(pcPadUp(e))return;const k=e.key.toLowerCase();if(ck[k]!=null){keyOff(ck[k]);delete ck[k];}});
+  window.addEventListener('blur',()=>{for(const k in ck){keyOff(ck[k]);delete ck[k];}pcPadAllUp();ui.shiftHeld=false;});
 }
 function applyKbVis(){setTimeout(()=>{try{fit();}catch(e){}},0);$('kbdock').classList.toggle('hide',!state.kb);$('kbToggle').classList.toggle('on2',state.kb);if(state.kb)buildKb();}
 
@@ -1688,6 +1696,61 @@ function uiAsk3(msg,btns){return new Promise(res=>{
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&e.buttons===0&&act.has(e.pointerId)){e.stopImmediatePropagation();fin(e.pointerId,e);}},true);
   addEventListener('blur',()=>{[...act.keys()].forEach(id=>fin(id));});
 })();
+/* ===================== TASTI DEL COMPUTER PER I PAD =====================
+   Q = HOLD/REST finché è premuto; con Maiusc (SHIFT) o Q premuti, e nelle impostazioni o nella scelta di pattern/banco,
+   A S D F G H J K premono i pad 1–8 e W E T Y U i pad scuri, come le combinazioni dello strumento (es. Maiusc+Q+K = impostazioni). */
+const PCPAD={W:[0,2,4,5,7,9,11,12],B:[1,3,6,8,10],held:{},q:false};
+function pcPadKey(k){const i='awsedftgyhujkolp;'.indexOf(k);if(i<0)return null;const w=PCPAD.W.indexOf(i);if(w>=0)return ['w',w];const b=PCPAD.B.indexOf(i);return b>=0?['b',b]:null;}
+function pcPadEv(p,down){const el=(p[0]==='w'?wpads:bpads)[p[1]];if(el)el.dispatchEvent(new PointerEvent(down?'pointerdown':'pointerup',{bubbles:true,cancelable:true,pointerId:7}));}
+function pcHr(down){const el=seqBtns.hr;if(el)el.dispatchEvent(new PointerEvent(down?'pointerdown':'pointerup',{bubbles:true,cancelable:true}));}
+function pcPadDown(e){
+  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return false;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return false;
+  const k=(e.key||'').toLowerCase();
+  if(k==='q'){if(!PCPAD.q){PCPAD.q=true;startAudio();pcHr(true);}return true;}
+  if(PCPAD.held[k])return true;
+  if(ui.shiftHeld||PCPAD.q||ui.setMode||ui.patSel||ui.saveMode){const p=pcPadKey(k);if(p){PCPAD.held[k]=p;startAudio();pcPadEv(p,true);return true;}}
+  return false;
+}
+function pcPadUp(e){const k=(e.key||'').toLowerCase();
+  if(PCPAD.held[k]){pcPadEv(PCPAD.held[k],false);delete PCPAD.held[k];return true;}
+  if(k==='q'){if(PCPAD.q){PCPAD.q=false;pcHr(false);}return true;}return false;}
+function pcPadAllUp(){for(const k in PCPAD.held){pcPadEv(PCPAD.held[k],false);delete PCPAD.held[k];}if(PCPAD.q){PCPAD.q=false;pcHr(false);}}
+
+/* ===================== DISPLAY CHE SCORRE =====================
+   Testo che scorre lentamente quando non sta nel display.
+   Pausa all'inizio e alla fine, poi torna indietro; il testo intero è anche nel suggerimento al passaggio del mouse.
+   Con «riduci animazioni» del sistema resta fermo con i puntini. */
+function lcdMarquee(el,speed){
+  if(!el||el.__mq)return;el.__mq=true;speed=speed||35;
+  const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let anim=null,busy=false,last='';
+  const fit=()=>{
+    if(anim){anim.cancel();anim=null;}
+    const sp=el.firstElementChild;if(!sp)return;
+    const cs=getComputedStyle(el),room=el.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
+    const ov=Math.ceil(sp.getBoundingClientRect().width-room);
+    if(ov>3&&!still&&sp.animate){
+      el.style.textOverflow='clip';
+      const move=ov/speed*1000,pause=1500,total=move+2*pause;
+      anim=sp.animate([{transform:'translateX(0)',offset:0},{transform:'translateX(0)',offset:pause/total},
+        {transform:'translateX('+(-ov)+'px)',offset:(pause+move)/total},{transform:'translateX('+(-ov)+'px)',offset:1}],
+        {duration:total,iterations:Infinity,direction:'alternate',easing:'linear'});
+    }else el.style.textOverflow='';
+  };
+  const wrap=()=>{
+    if(busy)return;const t=el.textContent;el.title=t;
+    const sp=el.firstElementChild;
+    if(el.childNodes.length===1&&sp&&sp.className==='mq'){if(t!==last){last=t;fit();}return;}
+    busy=true;el.textContent='';const s=document.createElement('span');s.className='mq';s.style.display='inline-block';s.style.whiteSpace='nowrap';s.textContent=t;el.appendChild(s);busy=false;last=t;fit();
+  };
+  new MutationObserver(()=>requestAnimationFrame(wrap)).observe(el,{childList:true,characterData:true,subtree:true});
+  try{new ResizeObserver(()=>fit()).observe(el);}catch(e){}
+  wrap();
+}
+
+try{lcdMarquee(document.getElementById('lcd'));}catch(e){}
+try{document.getElementById('setBtn').onclick=()=>{startAudio();toggleSettings();renderSeq();};}catch(e){}
+
 /* ===================== LINGUA / LANGUAGE (EN · IT) ===================== */
 const I18N=[
 ['Nome del file','File name'],['Registrazioni salvate in: ','Recordings saved in: '],["Cartella delle registrazioni: Download (clicca per sceglierne un'altra)",'Recordings folder: Downloads (click to choose another)'],['Cartella delle registrazioni','Recordings folder'],['Le registrazioni verranno salvate in: ','Recordings will be saved in: '],['Impossibile usare questa cartella','Cannot use this folder'],['Le registrazioni vengono salvate nella cartella «','Recordings are saved in the folder «'],['Usa Download','Use Downloads'],["Scegli un'altra cartella",'Choose another folder'],['Le registrazioni verranno salvate in Download','Recordings will be saved in Downloads'],['Permesso negato per «','Permission denied for «'],['»: registrazione salvata in Download','»: recording saved in Downloads'],['Registrazione salvata in ','Recording saved in '],['Cartella «','Folder «'],['» non disponibile: registrazione salvata in Download','» not available: recording saved in Downloads'],['Sessione esportata in ','Session exported to '],
@@ -1735,7 +1798,7 @@ const I18N=[
 ['Web MIDI funziona in Chrome/Edge su computer e Android; non su iPhone.','Web MIDI works in Chrome/Edge on computers and Android; not on iPhone.'],
 ['Canale ','Channel '],['nessuna','none'],['nessuno','none'],['Chiudi','Close'],
 /* ---- S-3340 help ---- */
-['PANNELLO','PANEL'],['Manopole','Knobs'],['Levette','Switches'],['Modifica step','Step edit'],['IMPOSTAZIONI','SETTINGS'],
+['PANNELLO','PANEL'],['Manopole','Knobs'],['Levette','Switches'],['Modifica step','Step edit'],['IMPOSTAZIONI','SETTINGS'],['Errore nel motore audio: ','Audio engine error: '],['Valore non valido in uscita: audio azzerato e voci reimpostate','Invalid value at the output: audio muted and voices reset'],
 [': trascina su/giù. Doppio tocco = valore iniziale. Desktop: rotellina, Shift = fine.',': drag up/down. Double tap = default value. Desktop: mouse wheel, Shift = fine.'],
 [': tocca per commutare (o tocca la scritta del lato voluto).',': tap to flip (or tap the label of the side you want).'],
 [": tocca un'uscita (etichetta chiara) e poi un ingresso (etichetta rossa), oppure trascina. Tocca un ingresso collegato per staccare il cavo. Normalizzazioni: KB CV→OSC CV, GATE→ENV GATE, NOISE→EXT AUDIO, +5V→MIX 2, ENV→VCA.",": tap an output (light label) and then an input (red label), or drag. Tap a patched input to remove the cable. Normalizations: KB CV→OSC CV, GATE→ENV GATE, NOISE→EXT AUDIO, +5V→MIX 2, ENV→VCA."],
@@ -1743,7 +1806,7 @@ const I18N=[
 ["è l'uscita audio del browser.","is the browser's audio output."],
 [": tocca il LED per sospendere/riattivare l'audio.",": tap the LED to pause/resume audio."],
 ["SEQUENCER (come sull'hardware)","SEQUENCER (as on the hardware)"],
-[': toccalo per armarlo (vale per il comando successivo) o tienilo premuto. Su computer anche il tasto Shift. Le combinazioni a più tasti si possono fare tenendo premuto oppure premendo i tasti in rapida successione (entro 0,6 s).',': tap it to arm it (applies to the next command) or hold it. On a computer the Shift key works too. Multi-key combinations work by holding or by pressing the keys in quick succession (within 0.6 s).'],
+[': toccalo per armarlo (vale per il comando successivo) o tienilo premuto. Su computer anche il tasto Shift; il tasto Q fa da HOLD/REST finché è premuto e, con Maiusc o Q premuti, A S D F G H J K premono i pad 1–8 e W E T Y U i pad scuri (nelle impostazioni e nella scelta di pattern e banco anche da soli). Le combinazioni a più tasti si possono fare tenendo premuto oppure premendo i tasti in rapida successione (entro 0,6 s).',': tap it to arm it (applies to the next command) or hold it. On a computer the Shift key works too; the Q key acts as HOLD/REST while held and, with Shift or Q held, A S D F G H J K press pads 1–8 and W E T Y U the dark pads (in the settings and in pattern and bank selection also on their own). Multi-key combinations work by holding or by pressing the keys in quick succession (within 0.6 s).'],
 [': SHIFT+◀KYBD = modo tastiera (i 13 pad suonano), SHIFT+STEP▶ = modo step. ◀ ▶ da soli cambiano ottava (LED rossi).',': SHIFT+◀KYBD = keyboard mode (the 13 pads play notes), SHIFT+STEP▶ = step mode. ◀ ▶ alone change octave (red LEDs).'],
 ['· SHIFT+PLAY = al contrario ·','· SHIFT+PLAY = reverse ·'],
 ['SHIFT tenuto + PLAY per 2 s = SALVA','SHIFT held + PLAY for 2 s = SAVE'],
@@ -1759,7 +1822,7 @@ const I18N=[
 [': arpeggiatore (doppio tocco = ARP HOLD) · SHIFT+ARP/SET END+pad (o in modo STEP: ARP/SET END+pad) = ultimo step.',': arpeggiator (double tap = ARP HOLD) · SHIFT+ARP/SET END+pad (or in STEP mode: ARP/SET END+pad) = last step.'],
 [': pagine 1–4 · SHIFT+PAGE = segui automaticamente.',': pages 1–4 · SHIFT+PAGE = follow automatically.'],
 [': PATTERN+pad (o ◀ ▶) = pattern · SHIFT+PATTERN+pad = banco. 8 banchi × 8 pattern; le modifiche non salvate si perdono cambiando pattern.',': PATTERN+pad (or ◀ ▶) = pattern · SHIFT+PATTERN+pad = bank. 8 banks × 8 patterns; unsaved changes are lost when you change pattern.'],
-[': SHIFT+HOLD/REST+8. ◀ ▶ = pagina (LED giallo): 1 TEMPO INPUT (1PPS, 2PPQ, 24PPQN, 48PPQN, CV), 2 ASSIGN OUT (1–16: accent, clock, clock/2, clock/4, rampa, saw, triangolo, random, trigger step 1, velocity, pressure, pitch bend, CC1, CC2, CC4, CC7), 3 CLOCK TYPE (interno, MIDI DIN, MIDI USB, trigger esterno, auto), 4 CLOCK EDGE (discesa, salita). Pad = valore 1–8 (LED verde), SHIFT+pad = 9–16 (LED rosso). SHIFT+HOLD/REST+8 per uscire e salvare.',': SHIFT+HOLD/REST+8. ◀ ▶ = page (yellow LED): 1 TEMPO INPUT (1PPS, 2PPQ, 24PPQN, 48PPQN, CV), 2 ASSIGN OUT (1–16: accent, clock, clock/2, clock/4, ramp, saw, triangle, random, step 1 trigger, velocity, pressure, pitch bend, CC1, CC2, CC4, CC7), 3 CLOCK TYPE (internal, MIDI DIN, MIDI USB, external trigger, auto), 4 CLOCK EDGE (falling, rising). Pad = value 1–8 (green LED), SHIFT+pad = 9–16 (red LED). SHIFT+HOLD/REST+8 to exit and save.'],
+[': SHIFT+HOLD/REST+8, oppure il pulsante IMPOSTAZIONI in alto. ◀ ▶ = pagina (LED giallo): 1 TEMPO INPUT (1PPS, 2PPQ, 24PPQN, 48PPQN, CV), 2 ASSIGN OUT (1–16: accent, clock, clock/2, clock/4, rampa, saw, triangolo, random, trigger step 1, velocity, pressure, pitch bend, CC1, CC2, CC4, CC7), 3 CLOCK TYPE (interno, MIDI DIN, MIDI USB, trigger esterno, auto), 4 CLOCK EDGE (discesa, salita). Pad = valore 1–8 (LED verde), SHIFT+pad = 9–16 (LED rosso). SHIFT+HOLD/REST+8 per uscire e salvare.',': SHIFT+HOLD/REST+8, or the SETTINGS button at the top. ◀ ▶ = page (yellow LED): 1 TEMPO INPUT (1PPS, 2PPQ, 24PPQN, 48PPQN, CV), 2 ASSIGN OUT (1–16: accent, clock, clock/2, clock/4, ramp, saw, triangle, random, step 1 trigger, velocity, pressure, pitch bend, CC1, CC2, CC4, CC7), 3 CLOCK TYPE (internal, MIDI DIN, MIDI USB, external trigger, auto), 4 CLOCK EDGE (falling, rising). Pad = value 1–8 (green LED), SHIFT+pad = 9–16 (red LED). SHIFT+HOLD/REST+8 to exit and save.'],
 /* ---- P-8 help ---- */
 [': trascina su/giù; doppio tocco = valore iniziale; desktop: rotellina, Shift = fine. Le manopole ENVELOPE sono bipolari: centro = nessuna modulazione.',': drag up/down; double tap = default value; desktop: mouse wheel, Shift = fine. The ENVELOPE knobs are bipolar: centre = no modulation.'],
 [': tocca per commutare, oppure tocca la scritta della posizione voluta. SEQ PITCH MOD e CLOCK hanno tre posizioni.',': tap to flip, or tap the label of the position you want. SEQ PITCH MOD and CLOCK have three positions.'],
@@ -1800,7 +1863,7 @@ const I18N=[
 ['Fine modifica step','Step edit finished'],['HOLD tasti rilasciato','Key HOLD released'],['HOLD rilasciato','HOLD released'],['HOLD: le note restano tenute','HOLD: notes stay held'],['HOLD: step corrente tenuto','HOLD: current step held'],
 ['Importati ','Imported '],
 ['Impossibile ripristinare: memoria del browser piena o bloccata','Cannot restore: browser storage is full or blocked'],
-['Impossibile salvare: memoria del browser piena o bloccata','Cannot save: browser storage is full or blocked'],
+['Impossibile salvare: memoria del browser piena o bloccata','Cannot save: browser storage is full or blocked'],['Salvataggio automatico non riuscito: memoria del browser piena o bloccata. Esporta la sessione per non perdere il lavoro','Autosave failed: browser storage is full or blocked. Export the session so you do not lose your work'],
 ['In ARP il sequencer parte tenendo premute le note','In ARP the sequencer starts when you hold notes'],
 ['In play si modificano gate, pausa, accento, ratchet e glide: la nota solo a sequencer fermo','While playing you can edit gate, rest, accent, ratchet and glide: the note only with the sequencer stopped'],
 ['Ingresso ','Input '],['Uscita ','Output '],['Lo step ','Step '],['MIDI IN sul canale ','MIDI IN on channel '],

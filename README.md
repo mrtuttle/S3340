@@ -21,7 +21,9 @@ A browser simulator of an analog semi-modular synthesizer laid out like the Behr
 - **Poly Chain**: 1 to 16 voices.
 - **Sequencer settings**: tempo input (1PPS, 2PPQ, 24/48 PPQN, CV), assign out, clock type and clock edge.
 - **MIDI** in/out via Web MIDI (channel, THRU, note output, MIDI clock output with start/stop).
-- **On-screen keyboard** and computer keyboard (A W S E D F …, Z/X for octave, space = PLAY).
+- **On-screen keyboard** and computer keyboard (A W S E D F …, Z/X for octave, space = PLAY). **Q** acts as HOLD/REST while held and, with **Shift** (SHIFT) or **Q** held, A S D F G H J K press pads 1–8 and W E T Y U the dark pads: for example Shift + Q + K = SHIFT + HOLD/REST + 8, the settings. In the settings and in pattern and bank selection the keys press the pads on their own too.
+- **SETTINGS button** in the top bar, next to SAVE: enters and leaves the sequencer settings with one tap (on the instrument: SHIFT + HOLD/REST + 8).
+- Long display messages scroll slowly so they can be read in full.
 - **Effects pedalboard** (FX button, below the keyboard): the nine effect types found in Vital — overdrive, compressor, filter (LP/BP/HP with LFO, free or synced), EQ, chorus, flanger, phaser, delay (free or synced to the sequencer tempo) and reverb. Add the ones you want from the «＋ Add effect» menu, remove them with ×, reorder by dragging the name or with ◀ ▶; each pedal has its own footswitch and LED; settings and order are remembered.
 - **Factory presets**, each with its own example pattern, and **user presets**, with export and import of the **whole session**.
 

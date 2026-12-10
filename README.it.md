@@ -23,7 +23,9 @@ Simulatore da browser di un sintetizzatore semi-modulare analogico con schema is
 - **Poly Chain**: da 1 a 16 voci.
 - **Impostazioni** del sequencer: tempo input (1PPS, 2PPQ, 24/48 PPQN, CV), assign out, tipo e fronte del clock.
 - **MIDI** in/out tramite Web MIDI (canale, THRU, invio note e clock MIDI con start/stop).
-- **Tastiera a schermo** e tastiera del computer (A W S E D F …, Z/X per l'ottava, spazio = PLAY).
+- **Tastiera a schermo** e tastiera del computer (A W S E D F …, Z/X per l'ottava, spazio = PLAY). **Q** fa da HOLD/REST finché è premuto e, con **Maiusc** (SHIFT) o **Q** premuti, A S D F G H J K premono i pad 1–8 e W E T Y U i pad scuri: per esempio Maiusc + Q + K = SHIFT + HOLD/REST + 8, le impostazioni. Nelle impostazioni e nella scelta di pattern e banco i tasti premono i pad anche da soli.
+- **Pulsante IMPOSTAZIONI** nella barra in alto, accanto a SALVA: entra ed esce dalle impostazioni del sequencer con un tocco (sullo strumento: SHIFT + HOLD/REST + 8).
+- I messaggi lunghi del display scorrono lentamente, così si leggono per intero.
 - **Pedaliera effetti** (pulsante FX, sotto la tastiera): i nove tipi di effetto presenti in Vital — overdrive, compressore, filtro (LP/BP/HP con LFO libero o sincronizzato), EQ, chorus, flanger, phaser, delay (libero o sincronizzato al tempo del sequencer) e riverbero. Si aggiungono dal menu «＋ Aggiungi effetto», si tolgono con ×, si riordinano trascinando il nome o con ◀ ▶; ogni pedale ha interruttore e LED; impostazioni e ordine vengono ricordati.
 - **Preset** di fabbrica e **preset personali**, con esportazione e importazione della **sessione completa**.
 
