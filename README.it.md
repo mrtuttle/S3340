@@ -79,6 +79,11 @@ Quando esce una nuova versione, viene scaricata da sola la volta successiva che 
 - Audio: Chrome, Edge, Firefox, Safari recenti (AudioWorklet, con ripiego automatico se non disponibile).
 - MIDI: Chrome ed Edge su computer e Android. Safari e i browser su iPhone/iPad non supportano Web MIDI.
 
+## Progetti collegati
+
+- **[P-8](https://github.com/mrtuttle/P8)**: il synth percussivo semi-modulare che lo accompagna (schema in stile Edge).
+- **[Banco](https://github.com/mrtuttle/banco-synth)**: S-3340 e P-8 sullo stesso banco, collegabili con i cavi, con case Eurorack, effetti, mixer, MIDI e registrazione. Le sessioni esportate da questa app si caricano nel Banco.
+
 ## Crediti
 
 Sviluppato con l'assistenza dell'AI. Scelte progettuali, test e revisione finale a cura dell'autore.

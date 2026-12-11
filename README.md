@@ -92,6 +92,11 @@ When a new version is available, it is downloaded automatically the next time yo
 - Audio: recent Chrome, Edge, Firefox and Safari (AudioWorklet, with an automatic fallback when unavailable).
 - MIDI: Chrome and Edge on computers and Android. Safari and every browser on iPhone/iPad do not support Web MIDI.
 
+## Related projects
+
+- **[P-8](https://github.com/mrtuttle/P8)**: the companion semi-modular percussion synth (Edge-style layout).
+- **[Banco](https://github.com/mrtuttle/banco-synth)**: S-3340 and P-8 on the same bench, patchable with cables, with Eurorack case, effects, mixer, MIDI and recording. Sessions exported from this app load into the Bench.
+
 ## Credits
 
 Developed with the assistance of AI. Design choices, testing and final review by the author.
